@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+supabase
+pywebpush
+httpx
+python-dotenv
