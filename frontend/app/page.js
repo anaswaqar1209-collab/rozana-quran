@@ -16,6 +16,69 @@ const netMsg = e => /fetch|network|rabta/i.test(e?.message || '')
 const fmtDay = iso => new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const norm = v => String(v || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]/g, '');
 
+function appTips() {
+  const ua = navigator.userAgent || '';
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) return {
+    device: 'iPhone / iPad',
+    steps: [
+      'Is page ko Safari mein kholein (agar doosre browser mein hain to).',
+      'Neeche Share button (⬆️) dabayein.',
+      '"Add to Home Screen" par tap karein, phir "Add".',
+      'Ab Home Screen par Rozana Quran ka icon aa jayega — wahan se kholein.'
+    ]
+  };
+  if (/Android/i.test(ua)) return {
+    device: 'Android',
+    steps: [
+      'Chrome mein upar right ⋮ menu dabayein.',
+      '"Install app" ya "Add to Home screen" chunein.',
+      'Confirm karein — app Home Screen aur app list mein aa jayegi.'
+    ]
+  };
+  return {
+    device: 'Computer (Chrome / Edge)',
+    steps: [
+      'Address bar ke right side mein install icon (screen par teer) dabayein.',
+      'Ya browser menu (⋮) → "Install Rozana Quran…" / "Apps" → "Install this site as an app".',
+      'Firefox ya Safari par direct install support nahi — Chrome, Edge ya phone use karein.'
+    ]
+  };
+}
+
+function GetAppDialog({ installed, tips, onClose }) {
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div className="dialog-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="getapp-title" aria-describedby="getapp-desc">
+        <h2 id="getapp-title">Get App</h2>
+        {installed || !tips ? (
+          <p id="getapp-desc" className="small" style={{ marginTop: 8 }}>
+            Rozana Quran app pehle se aap ke device par installed hai. Home Screen par icon se kholein.
+          </p>
+        ) : (
+          <>
+            <p id="getapp-desc" className="muted small" style={{ marginTop: 6 }}>
+              App install karein — Home Screen par icon se ek tap mein khulega aur rozana reminder bhi milega.
+            </p>
+            <p className="eyebrow" style={{ marginTop: 16 }}>{tips.device}</p>
+            <ol className="dialog-steps">
+              {tips.steps.map(s => <li key={s}>{s}</li>)}
+            </ol>
+          </>
+        )}
+        <div className="dialog-actions">
+          <button type="button" className="btn primary" onClick={onClose} autoFocus>Theek hai</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function LoadingState({ text }) {
   return (
     <div className="center-state" role="status" aria-live="polite">
@@ -40,13 +103,26 @@ export default function Home() {
   const [msg, setMsg] = useState('');
   const [authBusy, setAuthBusy] = useState('');
   const [install, setInstall] = useState(null);
+  const [installed, setInstalled] = useState(false);
+  const [getAppOpen, setGetAppOpen] = useState(false);
+  const [getAppTips, setGetAppTips] = useState(null);
 
   useEffect(() => {
     navigator.serviceWorker?.register('/sw.js');
     const h = e => { e.preventDefault(); setInstall(e); };
     addEventListener('beforeinstallprompt', h);
+    const mq = window.matchMedia?.('(display-mode: standalone)');
+    const syncInstalled = () => setInstalled(!!mq?.matches || window.navigator.standalone === true);
+    syncInstalled();
+    mq?.addEventListener?.('change', syncInstalled);
+    addEventListener('appinstalled', syncInstalled);
     const { data } = supabase.auth.onAuthStateChange((_, s) => setSession(s));
-    return () => { removeEventListener('beforeinstallprompt', h); data.subscription.unsubscribe(); };
+    return () => {
+      removeEventListener('beforeinstallprompt', h);
+      mq?.removeEventListener?.('change', syncInstalled);
+      removeEventListener('appinstalled', syncInstalled);
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   const uid = session?.user.id;
@@ -176,14 +252,33 @@ export default function Home() {
     }
   }
 
-  async function installApp() {
-    try { await install.prompt(); } catch {}
-    setInstall(null);
+  async function openGetApp() {
+    if (installed) {
+      setGetAppTips(null);
+      setGetAppOpen(true);
+      return;
+    }
+    if (install) {
+      try {
+        await install.prompt();
+        const choice = await install.userChoice;
+        if (choice?.outcome === 'accepted') setMsg('App install ho gayi — Home Screen par Rozana Quran ka icon mil jayega.');
+      } catch {}
+      setInstall(null);
+      return;
+    }
+    setGetAppTips(appTips());
+    setGetAppOpen(true);
   }
+
+  const getAppDialog = getAppOpen
+    ? <GetAppDialog installed={installed} tips={getAppTips} onClose={() => setGetAppOpen(false)} />
+    : null;
 
   if (session === undefined) return <LoadingState text="Rozana Quran khul raha hai…" />;
 
   if (!session) return (
+    <>
     <div className="auth-wrap">
       <section className="auth-card" aria-labelledby="auth-title">
         <div className="auth-head">
@@ -221,8 +316,13 @@ export default function Home() {
           </div>
         </form>
         <p id="auth-help" className="auth-foot">Naya account foran ban jata hai — email confirm karne ki zarurat nahi.</p>
+        <button type="button" className="btn ghost block get-app-auth" onClick={openGetApp}>
+          Get App — phone par install karein
+        </button>
       </section>
     </div>
+    {getAppDialog}
+    </>
   );
 
   if (!me) {
@@ -321,7 +421,9 @@ export default function Home() {
           <span className="status-dot" aria-hidden="true" />
           {p.push_sub ? 'Reminder on hai — band karein' : 'Rozana reminder on karein'}
         </button>
-        {install && <button type="button" className="btn secondary small" onClick={installApp}>App install karein</button>}
+        <button type="button" className={`btn small ${installed ? 'active' : 'secondary'}`} onClick={openGetApp}>
+          {installed ? 'App installed ✓' : 'Get App'}
+        </button>
       </div>
 
       <section className="panel" aria-labelledby="history-heading">
@@ -421,6 +523,7 @@ export default function Home() {
           </ul>
         )}
       </section>
+      {getAppDialog}
     </>
   );
 }
