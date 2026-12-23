@@ -1,2 +1,14 @@
-{"name":"Rozana Quran","short_name":"Quran","start_url":"/","display":"standalone","background_color":"#f6f9f7","theme_color":"#0f5c4c",
-"icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "Rozana Quran",
+  "short_name": "Quran",
+  "description": "Rozana Quran parhein — daily goal, streak, 30 din ki history aur Urdu tarjuma.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f8f6",
+  "theme_color": "#0f5c4c",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

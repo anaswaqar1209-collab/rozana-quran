@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="frontend/public/logo.svg" width="110" alt="Rozana Quran logo" />
+</p>
+
 # Rozana Quran
 
 Rozana Quran parhne ka simple PWA: daily goal, streak, 30-din ki history, bookmark, favorites, translation reader aur push reminders.

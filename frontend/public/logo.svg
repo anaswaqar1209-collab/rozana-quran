@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Rozana Quran">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17846d"/>
+      <stop offset=".55" stop-color="#0f5c4c"/>
+      <stop offset="1" stop-color="#08382e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".58">
+      <stop offset="0" stop-color="#f6d489" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#f6d489" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdeec4"/>
+      <stop offset=".5" stop-color="#f1c96f"/>
+      <stop offset="1" stop-color="#d29b3d"/>
+    </linearGradient>
+    <linearGradient id="pageL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8e6"/>
+      <stop offset="1" stop-color="#f3d698"/>
+    </linearGradient>
+    <linearGradient id="pageR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdf1d3"/>
+      <stop offset="1" stop-color="#e3bc6d"/>
+    </linearGradient>
+    <mask id="crescent">
+      <rect width="512" height="512" fill="#000"/>
+      <circle cx="248" cy="224" r="44" fill="#fff"/>
+      <circle cx="272" cy="207" r="36" fill="#000"/>
+    </mask>
+  </defs>
+
+  <!-- squircle background -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+
+  <!-- mihrab arch -->
+  <path d="M108 410 L108 264 C108 194 174 144 256 112 C338 144 404 194 404 264 L404 410 Z"
+        fill="#ffffff" fill-opacity=".045"/>
+  <path d="M108 410 L108 264 C108 194 174 144 256 112 C338 144 404 194 404 264 L404 410"
+        fill="none" stroke="url(#gold)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M134 396 L134 268 C134 212 186 168 256 138 C326 168 378 212 378 268 L378 396"
+        fill="none" stroke="#f8e5b5" stroke-opacity=".32" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- crescent & star -->
+  <circle cx="248" cy="224" r="44" fill="url(#gold)" mask="url(#crescent)"/>
+  <path d="M312 170 C316 186 322 192 338 196 C322 200 316 206 312 222 C308 206 302 200 286 196 C302 192 308 186 312 170 Z"
+        fill="url(#gold)"/>
+  <circle cx="196" cy="180" r="5" fill="#f9e2ab" fill-opacity=".9"/>
+
+  <!-- open Quran -->
+  <path d="M138 354 C180 345 224 351 256 372 C288 351 332 345 374 354 L374 368 C332 359 288 365 256 388 C224 365 180 359 138 368 Z"
+        fill="#b9822c"/>
+  <path d="M256 304 C226 284 184 280 146 289 L146 358 C184 349 226 354 256 380 Z" fill="url(#pageL)"/>
+  <path d="M256 304 C286 284 328 280 366 289 L366 358 C328 349 286 354 256 380 Z" fill="url(#pageR)"/>
+  <g fill="none" stroke="#0f5c4c" stroke-opacity=".36" stroke-width="5" stroke-linecap="round">
+    <path d="M170 312 C192 305 216 307 234 319"/>
+    <path d="M170 329 C192 322 216 324 234 336"/>
+    <path d="M170 346 C192 339 216 341 234 353"/>
+    <path d="M342 312 C320 305 296 307 278 319"/>
+    <path d="M342 329 C320 322 296 324 278 336"/>
+    <path d="M342 346 C320 339 296 341 278 353"/>
+  </g>
+  <path d="M256 304 L256 380" fill="none" stroke="#a87a26" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>
+</svg>

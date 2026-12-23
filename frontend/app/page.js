@@ -179,7 +179,7 @@ export default function Home() {
     <div className="auth-wrap">
       <section className="auth-card" aria-labelledby="auth-title">
         <div className="auth-head">
-          <div className="brand-badge" aria-hidden="true">ر</div>
+          <img className="brand-logo" src="/logo.svg" alt="" width="80" height="80" />
           <h1 id="auth-title">Rozana Quran</h1>
           <p className="tagline">Thora parhein, magar roz parhein.</p>
         </div>
@@ -254,10 +254,13 @@ export default function Home() {
   return (
     <>
       <header className="topbar">
-        <div>
-          <p className="eyebrow">Assalam-o-Alaikum</p>
-          <h1 className="brand-title">Rozana Quran</h1>
-          <p className="email">{session.user.email}</p>
+        <div className="topbar-id">
+          <img className="topbar-logo" src="/logo.svg" alt="" width="48" height="48" />
+          <div>
+            <p className="eyebrow">Assalam-o-Alaikum</p>
+            <h1 className="brand-title">Rozana Quran</h1>
+            <p className="email">{session.user.email}</p>
+          </div>
         </div>
         <button type="button" className="btn ghost small" onClick={logout}>Logout</button>
       </header>

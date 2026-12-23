@@ -3,7 +3,14 @@ export const metadata = {
   title: 'Rozana Quran',
   description: 'Rozana Quran parhein — daily goal, streak, 30 din ki history, bookmark aur Urdu tarjuma.',
   manifest: '/manifest.json',
-  icons: { apple: '/icon-192.png' },
+  icons: {
+    icon: [
+      { url: '/logo.svg', type: 'image/svg+xml' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
+  },
 };
 export const viewport = { themeColor: '#0f5c4c' };
 export default function Layout({ children }) {
