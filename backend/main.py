@@ -199,9 +199,11 @@ def due_users(sb, now=None):
         return datetime.fromisoformat(stamp.replace("Z", "+00:00")) < cutoff
     return [u for u in rows if eligible(u["last_read_at"]) and eligible(u["reminded_at"])]
 
-@app.post("/cron/remind")
-def remind(x_cron_secret: str = Header("")):
-    if not E.get("CRON_SECRET") or x_cron_secret != E["CRON_SECRET"]:
+@app.api_route("/cron/remind", methods=["GET", "POST"])
+def remind(x_cron_secret: str = Header(""), authorization: str = Header("")):
+    # Vercel Cron "Authorization: Bearer <CRON_SECRET>" bhejta hai; Supabase pg_cron "x-cron-secret" bhej sakta hai
+    secret = E.get("CRON_SECRET")
+    if not secret or (x_cron_secret != secret and authorization.removeprefix("Bearer ").strip() != secret):
         raise HTTPException(401)
     sb = admin()
     users = due_users(sb)

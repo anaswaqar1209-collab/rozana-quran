@@ -10,8 +10,17 @@ Rozana Quran parhne ka simple PWA: daily goal, streak, 30-din ki history, bookma
 - **Backend:** FastAPI (Python) — `backend/`
 - **Database / Auth:** Supabase Postgres + Auth
 - **Push:** Web Push (VAPID) + service worker
+- **Hosting:** Vercel (frontend + backend dono)
 
 > Note: `.env` aur `.env.local` mein real secrets hote hain — inhe kabhi Git par commit na karein. Purane `.env.example` mein jo secrets expose hue the unhe rotate kar lena behtar hai.
+
+## Live URLs
+
+- **App (PWA):** https://rozana-quran.vercel.app
+- **API (FastAPI):** https://rozana-quran-api.vercel.app
+- **Repo:** https://github.com/anaswaqar1209-collab/rozana-quran
+
+GitHub ke `main` branch par har push dono Vercel projects ko automatically redeploy karta hai.
 
 ## 1. Local Development
 
@@ -49,56 +58,62 @@ Ismein ye sab shamil hai:
 - Login `supabase.auth.signInWithPassword` se hota hai. Purane unconfirmed accounts `/auth/confirm` se automatically confirm ho jate hain.
 - Password kam az kam 6 characters.
 
-## 4. Deployment
+## 4. Deployment (Vercel)
 
-### Backend (Render / Railway / VPS)
-- Root directory: `backend`
-- Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-- Python 3.10+ (3.12 recommended)
-- Environment variables:
+Ek hi GitHub repo se do Vercel projects bane hue hain:
+
+| Project | Root Directory | Framework | URL |
+|---|---|---|---|
+| `rozana-quran` | `frontend` | Next.js | https://rozana-quran.vercel.app |
+| `rozana-quran-api` | `backend` | FastAPI (Python) | https://rozana-quran-api.vercel.app |
+
+Dono projects GitHub repo se connected hain — `main` par push = auto deploy. Manually deploy karne ke liye:
+
+```bash
+cd frontend && npx vercel --prod
+cd backend  && npx vercel --prod
+```
+
+### Backend environment variables (Vercel project `rozana-quran-api`)
 
 | Variable | Value |
 |---|---|
 | `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
 | `SUPABASE_ANON_KEY` | Supabase anon / publishable key |
 | `SUPABASE_SERVICE_KEY` | Supabase secret / service role key |
-| `FRONTEND_URL` | Deployed frontend URL (jaise `https://rozana-quran.vercel.app`) |
+| `FRONTEND_URL` | `https://rozana-quran.vercel.app` (CORS ke liye) |
 | `VAPID_PRIVATE` | VAPID private key (frontend ke public key se match kare) |
 | `VAPID_SUBJECT` | `mailto:apka@email.com` |
-| `CRON_SECRET` | Lamba random secret (rotate karein) |
+| `CRON_SECRET` | Lamba random secret (Vercel Cron isi ko Bearer token ke tor par bhejta hai) |
 | `DAILY_GOAL` | Rozana ayat ka goal (jaise `3`) |
 
-### Frontend (Vercel / Netlify)
-- Root directory: `frontend`
-- Build command: `npm run build`
-- Environment variables (build se pehle set karein):
+### Frontend environment variables (Vercel project `rozana-quran`)
 
 | Variable | Value |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_KEY` | Supabase anon / publishable key |
-| `NEXT_PUBLIC_API_URL` | Deployed backend URL |
+| `NEXT_PUBLIC_API_URL` | `https://rozana-quran-api.vercel.app` |
 | `NEXT_PUBLIC_VAPID_PUBLIC` | VAPID public key |
+
+`NEXT_PUBLIC_*` variables build time par inline hote hain — change karne ke baad redeploy zaroori hai.
 
 Deploy ke baad Supabase dashboard mein email/password auth on rahe (confirm email off rakhna behtar hai, warna signup email rate limit ho sakti hai — hamara backend signup email bhejta hi nahi).
 
 ## 5. Rozana Reminder (Push Notifications)
 
-Reminder tab chalta hai jab user "Rozana reminder on karein" dabaye aur notification allow kare. Backend har ghante due users ko push bhejta hai — condition: push subscription mojood ho, 24 ghante se qiraat na hui ho (ya `last_read_at` null ho), aur pichle 24 ghante mein reminder na gaya ho.
+Reminder tab chalta hai jab user "Rozana reminder on karein" dabaye aur notification allow kare. Backend push bhejta hai un users ko jinka push subscription mojood ho, 24 ghante se qiraat na hui ho (ya `last_read_at` null ho), aur pichle 24 ghante mein reminder na gaya ho.
 
-1. Backend deploy hone ke baad `backend/enable_reminder_cron.sql` kholein.
-2. Usmein `YOUR-BACKEND-URL` aur `YOUR-CRON-SECRET` replace karein.
-3. Supabase SQL Editor mein run karein (pg_cron + pg_net enable kar ke hourly job schedule karta hai).
-4. Test:
-   ```bash
-   curl -X POST https://YOUR-BACKEND-URL/cron/remind -H "x-cron-secret: YOUR-CRON-SECRET"
-   ```
-   Response: `{"sent": <count>}`. Notification user ke phone par aani chahiye.
-
-`pg_cron` na chalane ki soorat mein cron-job.org / GitHub Actions se har ghante wahi endpoint hit kar sakte hain.
+- **Vercel Cron (already configured):** `backend/vercel.json` mein daily `0 15 * * *` (15:00 UTC = Pakistan 8:00 PM) par `GET /cron/remind` scheduled hai. Vercel khud `Authorization: Bearer <CRON_SECRET>` header bhejta hai, jo backend accept karta hai.
+- **Manual test:**
+  ```bash
+  curl https://rozana-quran-api.vercel.app/cron/remind -H "Authorization: Bearer YOUR-CRON-SECRET"
+  ```
+  Response: `{"sent": <count>}`. Bina secret ke `401`.
+- **Optional alternative:** `backend/enable_reminder_cron.sql` Supabase `pg_cron` + `pg_net` se bhi yahi endpoint (`x-cron-secret` header ke sath) daily call kar sakta hai — Vercel Cron use kar rahe hain to iski zarurat nahi.
 
 ### Phone par test
-- **Android Chrome:** deployed HTTPS site kholein → login → "Rozana reminder on karein" → Allow. (App install prompt bhi milega.)
+- **Android Chrome:** https://rozana-quran.vercel.app kholein → login → "Rozana reminder on karein" → Allow. (App install prompt bhi milega.)
 - **iPhone:** iOS 16.4+ par Safari → Share → **Add to Home Screen** → Home Screen se kholein → reminder on karein → Allow. Push notifications sirf home-screen PWA mein chalti hain.
 - HTTPS mandatory hai; `http://localhost` par sirf PC browser par test hota hai.
 
@@ -114,4 +129,4 @@ Reminder tab chalta hai jab user "Rozana reminder on karein" dabaye aur notifica
 | GET | `/me?today=YYYY-MM-DD` | Profile, streak, 30-din history |
 | PATCH | `/me` | Bookmark, favorites, push subscription update |
 | POST | `/read` | Ayah read mark karna |
-| POST | `/cron/remind` | Due users ko push reminder (header `x-cron-secret`) |
+| GET/POST | `/cron/remind` | Due users ko push reminder (`Authorization: Bearer` ya `x-cron-secret`) |
