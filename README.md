@@ -126,6 +126,7 @@ Reminder tab chalta hai jab user "Rozana reminder on karein" dabaye aur notifica
 | GET | `/quran/surah/{n}?tr=` | Arabic + translation |
 | POST | `/auth/signup` | Confirmed account banana |
 | POST | `/auth/confirm` | Unconfirmed account confirm karna |
+| POST | `/auth/exists` | Email registered hai ya nahi (login error message ke liye) |
 | GET | `/me?today=YYYY-MM-DD` | Profile, streak, 30-din history |
 | PATCH | `/me` | Bookmark, favorites, push subscription update |
 | POST | `/read` | Ayah read mark karna |

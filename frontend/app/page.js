@@ -95,7 +95,15 @@ export default function Home() {
         await api('/auth/confirm', 'POST', { email: em, password }).catch(() => {});
         ({ error } = await supabase.auth.signInWithPassword({ email: em, password }));
       }
-      if (error) setMsg(errorText(error));
+      if (error) {
+        // Supabase dono cases mein "invalid_credentials" deta hai — backend se poochein account hai ya nahi
+        if (error.code === 'invalid_credentials' || error.code === 'user_not_found') {
+          const exists = await api('/auth/exists', 'POST', { email: em })
+            .then(r => r.exists).catch(() => null);
+          if (exists === false) { setMsg('Ye account maujood nahi. Pehle naya account banayein.'); return; }
+        }
+        setMsg(errorText(error));
+      }
     } catch (err) {
       setMsg(netMsg(err));
     } finally {

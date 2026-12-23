@@ -83,6 +83,9 @@ class Credentials(BaseModel):
     email: str
     password: str
 
+class EmailOnly(BaseModel):
+    email: str
+
 def admin():
     return create_client(E["SUPABASE_URL"], E["SUPABASE_SERVICE_KEY"])
 
@@ -121,6 +124,12 @@ def signup(b: Credentials):
             raise HTTPException(409, "Ye email pehle se registered hai. Login karein.")
         raise HTTPException(400, "Account nahi ban paya. Dobara koshish karein.")
     return {"ok": True}
+
+@app.post("/auth/exists")
+def email_exists(b: EmailOnly):
+    """Login error sahi batane ke liye: ye email registered hai ya nahi."""
+    email = clean_email(b.email)
+    return {"exists": find_user(admin(), email) is not None}
 
 @app.post("/auth/confirm")
 def confirm_email(b: Credentials):
